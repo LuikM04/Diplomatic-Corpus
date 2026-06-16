@@ -1,0 +1,9 @@
+{
+  "name": "diplomatic-corpus-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Vercel static website for a multilingual diplomatic corpus.",
+  "scripts": {
+    "build": "echo \"Static site: no build step required\""
+  }
+}

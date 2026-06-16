@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A multilingual diplomatic corpus for comparing Kazakh, Russian, English, and Chinese source evidence."
+    />
+    <title>Diplomatic Corpus</title>
+    <link rel="stylesheet" href="styles.css?v=20260530-sidebar-sort-cleanup" />
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar">
+        <nav class="nav-group" aria-label="Main navigation">
+          <p class="sidebar-label" data-i18n="navigation">Navigation</p>
+          <button class="nav-button active" type="button" data-page="search" data-i18n="nav_results">
+            Search
+          </button>
+          <button class="nav-button" type="button" data-page="about" data-i18n="nav_about">
+            About corpus
+          </button>
+          <button class="nav-button" type="button" data-page="data" data-i18n="nav_data">
+            Data table
+          </button>
+        </nav>
+
+        <section class="filter-panel" id="filterPanel">
+          <p class="sidebar-label" data-i18n="filters">Filters</p>
+          <p class="hint" data-i18n="filter_note">Leave filters empty to browse all records.</p>
+
+          <label class="field-label" id="topicFilterLabel" data-i18n="topics">Diplomatic topics</label>
+          <div class="compact-filter" id="topicFilter">
+            <button class="filter-toggle" id="topicToggle" type="button" aria-expanded="false" aria-labelledby="topicFilterLabel topicToggleText">
+              <span id="topicToggleText">All topics</span>
+              <span aria-hidden="true">v</span>
+            </button>
+            <div class="filter-popover" id="topicPopover" hidden>
+              <input id="topicSearch" type="search" placeholder="Find a topic..." />
+              <div class="option-list" id="topicOptions"></div>
+            </div>
+          </div>
+
+          <div class="region-filter">
+            <div class="region-heading">
+              <div>
+                <p class="field-label">Region explorer</p>
+                <p class="hint">Filter by countries mentioned in the corpus.</p>
+              </div>
+              <button class="ghost-button compact-button" id="regionToggle" type="button" aria-expanded="false">
+                Open globe
+              </button>
+            </div>
+            <div class="region-panel" id="regionPanel" hidden>
+              <div class="globe-shell">
+                <canvas
+                  class="earth-globe"
+                  id="earthGlobe"
+                  width="260"
+                  height="260"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Interactive globe. Drag to rotate, click to expand."
+                ></canvas>
+                <p class="globe-hint">Drag to rotate. Click the globe to expand.</p>
+              </div>
+              <input id="countrySearch" type="search" placeholder="Search country..." />
+              <div class="selected-region" id="selectedRegion">All countries</div>
+              <div class="country-list" id="countryOptions"></div>
+            </div>
+          </div>
+
+          <label class="field-label" data-i18n="strength">Strength score</label>
+          <div class="strength-control">
+            <div class="strength-quick" id="strengthQuickFilters" role="group" aria-label="Strength score ranges">
+              <button type="button" class="strength-chip active" data-strength-min="0" data-strength-max="10" data-i18n="strength_all">All</button>
+              <button type="button" class="strength-chip" data-strength-min="8" data-strength-max="10" data-i18n="strength_high">High</button>
+              <button type="button" class="strength-chip" data-strength-min="5" data-strength-max="7" data-i18n="strength_medium">Medium</button>
+              <button type="button" class="strength-chip" data-strength-min="0" data-strength-max="4" data-i18n="strength_low">Low</button>
+            </div>
+            <div class="strength-range-label" id="strengthRangeText">0-10</div>
+            <div class="range-row">
+              <input id="strengthMin" type="range" min="0" max="10" value="0" />
+              <input id="strengthMax" type="range" min="0" max="10" value="10" />
+            </div>
+          </div>
+
+          <label class="field-label" data-i18n="sort">Sort results</label>
+          <div class="sort-segment" id="sortButtons" role="group" aria-label="Sort results">
+            <button type="button" class="sort-chip active" data-sort="strength_desc">Strongest first</button>
+            <button type="button" class="sort-chip" data-sort="date_desc">Newest first</button>
+            <button type="button" class="sort-chip" data-sort="date_asc">Oldest first</button>
+            <button type="button" class="sort-chip" data-sort="event_id">Event ID</button>
+          </div>
+        </section>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <div>
+            <h1 id="pageTitle">Diplomatic Corpus</h1>
+          </div>
+          <div class="top-actions">
+            <div class="theme-switch" aria-label="Theme">
+              <button type="button" class="theme-button active" data-theme="light">Light</button>
+              <button type="button" class="theme-button" data-theme="dark">Dark</button>
+            </div>
+            <div class="language-switch" aria-label="Interface language">
+              <button type="button" class="language-button active" data-lang="EN">EN</button>
+              <button type="button" class="language-button" data-lang="KZ">KZ</button>
+              <button type="button" class="language-button" data-lang="RU">RU</button>
+              <button type="button" class="language-button" data-lang="CN">CN</button>
+            </div>
+          </div>
+        </header>
+
+        <section class="search-strip" id="searchStrip">
+          <label class="field-label" for="searchInput" data-i18n="search">Search the corpus</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search by event, country, topic, outlet, or keyword..."
+          />
+          <div class="suggested-searches" id="suggestedSearches" aria-label="Suggested searches"></div>
+        </section>
+
+        <section class="view active" id="searchView">
+          <div class="section-heading">
+            <p class="section-label" data-i18n="results">Results</p>
+            <h2 data-i18n="results_note">Select an event below and open the source in the language you need.</h2>
+          </div>
+          <div class="result-list" id="resultsList"></div>
+        </section>
+
+        <section class="view" id="aboutView">
+          <div class="section-heading">
+            <p class="section-label" data-i18n="about">About corpus</p>
+            <h2 data-i18n="about_title">About corpus</h2>
+          </div>
+          <div class="about-block" id="aboutBlock"></div>
+        </section>
+
+        <section class="view" id="dataView">
+          <div class="section-heading">
+            <p class="section-label" data-i18n="data">Data</p>
+            <h2 data-i18n="table">Table</h2>
+          </div>
+          <button class="primary-button" id="downloadButton" type="button" data-i18n="download">
+            Download filtered corpus CSV
+          </button>
+          <div class="table-wrap">
+            <table id="dataTable"></table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="globe-modal" id="globeModal" hidden>
+      <div class="globe-backdrop" id="globeBackdrop"></div>
+      <section class="globe-dialog" role="dialog" aria-modal="true" aria-labelledby="globeModalTitle">
+        <div class="globe-dialog-header">
+          <div>
+            <p class="section-label">Region explorer</p>
+            <h2 id="globeModalTitle">Interactive country globe</h2>
+          </div>
+          <button class="ghost-button compact-button" id="closeGlobeModal" type="button">Close</button>
+        </div>
+        <div class="large-globe-layout">
+          <canvas
+            class="earth-globe large"
+            id="earthGlobeLarge"
+            width="720"
+            height="720"
+            aria-label="Large interactive country globe"
+          ></canvas>
+          <div class="large-globe-info">
+            <p class="globe-instruction">Drag the globe to rotate it. Click a highlighted country to filter related articles.</p>
+            <div class="selected-region" id="selectedRegionLarge">All countries</div>
+            <div class="globe-country-legend" id="globeCountryLegend" aria-label="Clickable countries"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="corpus-data.js?v=20260616-corpus-label-cleanup"></script>
+    <script src="country-boundaries.js?v=20260530-sidebar-sort-cleanup"></script>
+    <script src="script.js?v=20260617-remove-issue-type"></script>
+  </body>
+</html>
